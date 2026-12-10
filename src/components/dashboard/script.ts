@@ -3,8 +3,8 @@ import { State } from "library/lib-fe/services/state";
 import { Translations, Translator } from "library/lib-fe/services/translator";
 import { requestPost } from "library/lib-fe/util/Requests";
 import { userLogin } from "library/shared/data/endpoints";
-import { getDeviceLabel } from "../../../library/lib-fe/util/device";
-import { LoginRequest, LoginResponse, User } from "library/shared/model/User";
+import { getDeviceLabel } from "library/lib-fe/util/device";
+import { LoginRequest, LoginResponse, User, visitor } from "library/lib/types/user";
 import mainStyles from '../../styles/style.css?inline';
 import componentStyles from './styles.css?inline';
 import templateHtml from './doc.html?raw';
@@ -76,7 +76,7 @@ class Component extends HTMLElement {
     this.userDataContainer = this.#shadow.querySelector("article#user-data");
 
     // TODO: watch for changes in the user/accessToken and react accordingly
-    this.s.subscribeToObservable(OBSERVABLE_USER, componentName, { OBSERVABLE_USER: this.userListener.bind(this) });
+    this.s.subscribeToObservable(OBSERVABLE_USER, componentName, { OBSERVABLE_USER: this.userListener.bind(this) }, visitor);
     this.initialiseData();
 
     this.initialised = true;

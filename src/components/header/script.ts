@@ -4,6 +4,8 @@ import { State } from "library/lib-fe/services/state";
 import mainStyles from '../../styles/style.css?inline';
 import componentStyles from './styles.css?inline';
 import templateHtml from './doc.html?raw';
+import { APP_NAME, COMPONENT_LOGIN_FORM } from "../../util/constants";
+import { emitDialogEvent } from "library/lib-fe/helper/dom";
 
 const template: HTMLTemplateElement = document.createElement('template');
 const componentName: string = "si-header";
@@ -19,7 +21,6 @@ ${templateHtml}
 
 class Component extends HTMLElement {
   #shadow: ShadowRoot;
-  private initialised: boolean = false;
   private l: Logger;
   private t: Translator;
   private s: State;
@@ -27,26 +28,30 @@ class Component extends HTMLElement {
   private textElements: Record<string, HTMLElement> = {};
   private translations: Record<string, Translations> = {};
 
+  private boundLoginAction: () => Promise<void>;
+  private boundLogoutAction: () => Promise<void>;
+
+  private loginBtn: HTMLButtonElement | null = null;
+  private logoutBtn: HTMLButtonElement | null = null;
+
   constructor() {
-    // Note that the DOM cannot be affected within the constructor and instead such manipulations must be deferred to the lifecycle methods.
     super();
 
     this.#shadow = this.attachShadow({ mode: 'open' });
-    // The mode can be set to 'open' if we need the document to be able to access the shadow-dom internals.
-    // Access happens through ths `shadowroot` property in the host.
 
     template.shadowRootDelegatesFocus = true; // focused can be delegated within the component from the outside
     this.#shadow.appendChild(template.content.cloneNode(true));
 
     this.l = Logger.getInstance();
     this.t = Translator.getInstance();
-    this.s = State.getInstance("...");
+    this.s = State.getInstance(APP_NAME);
+
+    this.boundLoginAction = this.loginAction.bind(this);
+    this.boundLogoutAction = this.logoutAction.bind(this);
   }
 
-  // Attributes need to be observed to be tied to the lifecycle change callback.
   static get observedAttributes() { return ['label', 'data', 'i18n']; }
 
-  // Attribute values are always strings, so we need to convert them in their getter/setters as appropriate.
   get data() { return JSON.parse(this.getAttribute('data') ?? "{}"); }
   get label() { return this.getAttribute('label'); }
   get i18n() { return this.getAttribute('i18n'); }
@@ -55,13 +60,13 @@ class Component extends HTMLElement {
   set label(value: string | null) { this.setAttribute('label', value ?? ""); }
   set i18n(value: string | null) { this.setAttribute('i18n', value ?? 'en'); }
 
-  // A web component implements the following lifecycle methods.
-  attributeChangedCallback(name: string, oldVal: string, newVal: string) {
+  attributeChangedCallback(name: string, oldVal: string | null, newVal: string) {
     this.l.debug(`---> attributeChangedCallback(${name}, ${oldVal}, ${newVal})`, componentName);
-    // Attribute value changes can be tied to any type of functionality through the lifecycle methods.
     if (oldVal == newVal) return;
     switch (name) {
       case 'i18n':
+        if (!this.isConnected) return;
+        if (oldVal) this.t?.unregisterElementsForTranslations(oldVal, this.textElements);
         this.t?.registerElementsForTranslations(newVal, this.textElements, this.translations);
         break;
       default:
@@ -69,10 +74,6 @@ class Component extends HTMLElement {
     }
   }
   connectedCallback() {
-    // Triggered when the component is added to the DOM. Note that this is not triggered when the element is created.
-    // Can be triggered multiple times, especially if the component is moved around.
-    if (this.initialised) return;
-
     Object.keys(this.translations).forEach((t: string) => {
       const el: HTMLElement | null = this.#shadow.getElementById(t);
       if (!el) return;
@@ -80,21 +81,33 @@ class Component extends HTMLElement {
       this.textElements[t] = el;
     });
 
-    // Note that custom elements cannot access custom properties or custom methods of another custom element from `connectedCallback` if the second element appears later in the DOM.
-    // This can be overcome by using `window.customElements.whenDefined('element-name').then(() => { ... })`.
+    if (this.i18n && this.t) this.t.registerElementsForTranslations(this.i18n, this.textElements, this.translations);
 
-    this.initialised = true;
+    this.loginBtn = this.#shadow.querySelector("button#login");
+    this.loginBtn?.addEventListener("click", this.boundLoginAction);
+    this.logoutBtn = this.#shadow.querySelector("button#logout");
+    this.logoutBtn?.addEventListener("click", this.boundLogoutAction);
   }
   disconnectedCallback() {
-    // Triggered when the component is removed from the DOM.
-    // Ideal place for cleanup code.
-    // Note that when destroying a component, it is good to also release any listeners.
-
     if (this.i18n && this.t) this.t.unregisterElementsForTranslations(this.i18n, this.textElements);
+    this.loginBtn?.removeEventListener("click", this.boundLoginAction);
+    this.logoutBtn?.removeEventListener("click", this.boundLogoutAction);
   }
   adoptedCallback() {
-    // Triggered when the element is adopted through `document.adoptElement()` (like when using an <iframe/>).
-    // Note that adoption does not trigger the constructor again.
+  }
+
+  async loginAction() {
+    emitDialogEvent(
+      this.#shadow,
+      COMPONENT_LOGIN_FORM,
+      {},
+      () => { },
+      () => { }
+    );
+  }
+
+  async logoutAction() {
+
   }
 }
 

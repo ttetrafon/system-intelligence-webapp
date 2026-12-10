@@ -9,12 +9,13 @@ import './components/contents-table/script';
 import './components/dashboard/script';
 import './components/footer/script';
 import './components/header/script';
+import './components/login-form/script';
 import './components/menu-item/script';
 // services
 import { Logger } from 'library/lib/services/logger';
 import { Navigator } from 'library/lib-fe/services/navigator';
 import { State } from 'library/lib-fe/services/state';
-import { LoginResponse, visitor } from 'library/shared/model/User';
+import { LoginResponse, visitor } from 'library/lib/types/user';
 import { requestPost } from 'library/lib-fe/util/Requests';
 import { serverRequestUrl } from './util/requests';
 import { userRefresh } from 'library/shared/data/endpoints';
