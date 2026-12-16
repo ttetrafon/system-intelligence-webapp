@@ -12,7 +12,11 @@ TypeScript (ESM, strict), Vite, Vitest with jsdom, pnpm ≥ 11, Node ≥ 24. Run
 | `pnpm typecheck` | `tsc --noEmit` (covers `src/` and `library/**`) |
 | `pnpm test` / `pnpm test-watch` | typecheck, then Vitest in jsdom |
 | `pnpm preview` | build and serve the build |
-| `pnpm deploy-staging` / `deploy-production` | `vite build --mode staging|production`. **Only when the user asks** |
+| `pnpm deploy-staging` / `deploy-production` | `vite build --mode <env>`, then `wrangler deploy --env <env>`. **Only when the user asks** |
+
+## Hosting
+
+Cloudflare **Workers Static Assets**, assets only: no Worker script, no Vite plugin. `wrangler.jsonc` serves `dist/` with SPA fallback to `index.html`. Workers `system-intelligence-webapp-staging` (`staging.system-intelligence.com`) and `-production` (`system-intelligence.com`), both custom domains. The Vite mode and `--env` must match. To try the built app on the Workers runtime: `pnpm exec wrangler dev --env staging --port <free port>` (8787 is the service's).
 
 ## Layout
 

@@ -5,3 +5,4 @@ blockExoticSubdeps: true
 allowBuilds:
   esbuild: false
   sharp: false
+  workerd: true
