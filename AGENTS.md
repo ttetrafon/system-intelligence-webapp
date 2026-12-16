@@ -26,14 +26,14 @@ src/
   main.ts               app entry: creates the singletons, registers components, initial refresh request
   components/<name>/    one web component per folder: script.ts, doc.html, styles.css
   data/routes.ts        route table + aliases for the Navigator
+  data/config.ts        domainRoot and apiRoot, from the VITE_ variables
   util/constants.ts     app name, component names, observable names
-  util/requests.ts      serverRequestUrl(path): builds the full API URL from VITE_SERVER_URL
   styles/style.css      global styles
-  vite-env.d.ts         typed import.meta.env (VITE_DOMAIN_ROOT, VITE_SERVER_URL)
+  vite-env.d.ts         typed import.meta.env
 library/                git submodules (see below)
 public/                 static assets (logo, icons, manifest.webmanifest)
 src/sw/sw.js            service worker template (see PWA)
-.env.local / .env.staging / .env.production   environment values. Never read, print or commit
+.env.development.local / .env.staging / .env.production   environment values. Never read, print or commit
 ```
 
 ## PWA
@@ -80,23 +80,22 @@ When you add to a library, follow its `AGENTS.md` (generic only, no app-specific
 **State:** shared values are Observables in `State`, with names defined in `util/constants.ts` (`OBSERVABLE_USER`, `OBSERVABLE_ACCESS_TOKEN`). Update them with `updateObservable`; mutating an object you got back does nothing. Values must be structured-cloneable.
 
 **Talking to the API:**
-- Build URLs with `serverRequestUrl(path)` and paths from `library/shared/data/endpoints`.
+- Build URLs as `apiRoot + path`, with paths from `library/shared/data/endpoints`.
 - Use `requestPost(url, body, withAuth)` / the helpers in `library/lib-fe/util/Requests`. With `withAuth = true` they sign a **DPoP** proof (key kept non-extractable in IndexedDB), handle the server nonce challenge, and send the refresh cookie; do not hand-roll `fetch` calls with tokens.
 - Response and request shapes come from the shared types (`library/lib/types/user`, `library/lib/types/authentication`). Do not redefine them locally.
 - The app logs in as the `web` client type: the refresh token arrives as an `HttpOnly` cookie, never in the response body, and the access token is kept in the `OBSERVABLE_ACCESS_TOKEN` observable (memory only). Do **not** store tokens in `localStorage`, `sessionStorage` or cookies you can read from script, and never log them.
 - On start `main.ts` tries a refresh request to restore a session; failures are expected when nobody is signed in.
 
-**Configuration:** `VITE_DOMAIN_ROOT` and `VITE_SERVER_URL` come from the `.env.*` file of the Vite mode and are typed in `src/vite-env.d.ts`. Add new `VITE_` variables to both. Anything starting with `VITE_` is public in the built bundle: **never put a secret in it**.
+**Configuration:** `VITE_DOMAIN_ROOT` and `VITE_SERVER_URL` come from the `.env.*` file of the Vite mode, are typed in `src/vite-env.d.ts`, and are read only in `src/data/config.ts`, which exports `domainRoot` and `apiRoot` and throws if one is missing. Import from there, not from `import.meta.env`. Local values go in `.env.development.local` (not `.env.local`, which Vite also loads for staging and production builds). Anything starting with `VITE_` is public in the built bundle: **never put a secret in it**.
 
 **Style:** two-space indentation, named exports, and TypeScript strict mode. Keep global styles in `src/styles/style.css`, component styles inside the component.
 
 ## Testing
 
-Vitest runs in jsdom with globals enabled (`vitest.config.ts`). The only test in `src/` is `sw/sw.test.ts`; the others are in `lib-fe` (`navigator`, `state`, `mkEditor`, `timings`). When you add logic, add a `<name>.test.ts` beside it, covering the normal and failure paths. Prefer testing logic (services, helpers, request handling) over markup. Do not weaken or delete a failing test to make it pass: report it. Run `pnpm test` (which typechecks first) before finishing.
+Vitest runs in jsdom with globals enabled (`vitest.config.ts`). The tests in `src/` are `sw/sw.test.ts` and `data/config.test.ts`; the others are in `lib-fe` (`navigator`, `state`, `mkEditor`, `timings`). When you add logic, add a `<name>.test.ts` beside it, covering the normal and failure paths. Prefer testing logic (services, helpers, request handling) over markup. Do not weaken or delete a failing test to make it pass: report it. Run `pnpm test` (which typechecks first) before finishing.
 
 ## Known debt
 
-- `src/util/requests.ts` logs every request path with `console.log`; use the `Logger` at debug level instead.
 - `src/contact.ts` only imports the stylesheet; its purpose is unclear.
 - Apart from the service worker, the app has no tests of its own (see Testing).
 

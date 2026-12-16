@@ -3,6 +3,7 @@ import './styles/style.css';
 // data
 import { APP_NAME, OBSERVABLE_ACCESS_TOKEN, OBSERVABLE_USER } from './util/constants';
 import { aliases, routes } from './data/routes';
+import { apiRoot, domainRoot } from './data/config';
 // components
 import 'library/lib-fe/components/404/script';
 import './components/contents-table/script';
@@ -17,7 +18,6 @@ import { Navigator } from 'library/lib-fe/services/navigator';
 import { State } from 'library/lib-fe/services/state';
 import { LoginResponse, visitor } from 'library/lib/types/user';
 import { requestPost } from 'library/lib-fe/util/Requests';
-import { serverRequestUrl } from './util/requests';
 import { userRefresh } from 'library/shared/data/endpoints';
 
 const logger: Logger = Logger.getInstance();
@@ -26,7 +26,7 @@ logger.setLevel('debug');
 document.body.classList.add('app-loading');
 
 const state: State = State.getInstance(APP_NAME);
-Navigator.getInstance(import.meta.env.VITE_DOMAIN_ROOT, '#app', routes, aliases);
+Navigator.getInstance(domainRoot, '#app', routes, aliases);
 
 setTimeout(() => {
   document.body.classList.remove('app-loading');
@@ -48,7 +48,7 @@ state.createObservable(OBSERVABLE_ACCESS_TOKEN, {});
 
 // ... send initial request to get user data if a cookie exists
 try {
-  const refresh = await requestPost<LoginResponse>(serverRequestUrl(userRefresh), JSON.stringify({}), true);
+  const refresh = await requestPost<LoginResponse>(apiRoot + userRefresh, JSON.stringify({}), true);
   state.updateObservable(OBSERVABLE_USER, refresh.user);
   state.updateObservable(OBSERVABLE_ACCESS_TOKEN, refresh.token);
 }

@@ -9,7 +9,7 @@ import mainStyles from '../../styles/style.css?inline';
 import componentStyles from './styles.css?inline';
 import templateHtml from './doc.html?raw';
 import { OBSERVABLE_ACCESS_TOKEN, OBSERVABLE_USER } from "../../util/constants";
-import { serverRequestUrl } from "../../util/requests";
+import { apiRoot } from "../../data/config";
 
 const template: HTMLTemplateElement = document.createElement('template');
 const componentName: string = "si-dashboard";
@@ -102,7 +102,7 @@ class Component extends HTMLElement {
       deviceLabel: await getDeviceLabel(),
     };
 
-    const url = serverRequestUrl(userLogin);
+    const url = apiRoot + userLogin;
     const res = await requestPost<LoginResponse>(url, JSON.stringify(body), true);
 
     this.s.updateObservable(OBSERVABLE_USER, res.user);
