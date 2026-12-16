@@ -8,6 +8,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "system-intelligence-webapp",
+	"account_id": "63c8189c314685a2b0ba804f62a8f88b",
 	"compatibility_date": "2026-06-19",
 	"assets": {
 		"directory": "./dist",
