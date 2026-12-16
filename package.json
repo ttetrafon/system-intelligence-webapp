@@ -1,7 +1,7 @@
 {
   "name": "system-intelligence-webapp",
   "description": "System Intelligence: Webapp",
-  "version": "0.1.8",
+  "version": "0.2.0",
   "author": "ttetrafon",
   "type": "module",
   "private": true,

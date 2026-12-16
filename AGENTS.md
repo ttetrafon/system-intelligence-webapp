@@ -31,9 +31,14 @@ src/
   styles/style.css      global styles
   vite-env.d.ts         typed import.meta.env (VITE_DOMAIN_ROOT, VITE_SERVER_URL)
 library/                git submodules (see below)
-public/                 static assets (logo, icons)
+public/                 static assets (logo, icons, manifest.webmanifest)
+src/sw/sw.js            service worker template (see PWA)
 .env.local / .env.staging / .env.production   environment values. Never read, print or commit
 ```
+
+## PWA
+
+`public/manifest.webmanifest` and the app icons in `public/icons/` make the app installable. `src/sw/sw.js` is a caching-only service worker; the plugin in `vite.config.ts` writes it to `dist/sw.js` with the build files to precache (tests: `src/sw/sw.test.ts`). API calls and other origins are never cached. In builds, a new release takes over after all tabs are closed; under `pnpm dev` it caches nothing. A new folder in `public/` is not cached until `sw.js` handles it.
 
 ## The libraries (`library/`)
 
@@ -87,13 +92,13 @@ When you add to a library, follow its `AGENTS.md` (generic only, no app-specific
 
 ## Testing
 
-Vitest runs in jsdom with globals enabled (`vitest.config.ts`). There are currently **no tests in `src/`**; the only ones are in `lib-fe` (`navigator`, `state`, `mkEditor`, `timings`). When you add logic, add a `<name>.test.ts` beside it, covering the normal and failure paths. Prefer testing logic (services, helpers, request handling) over markup. Do not weaken or delete a failing test to make it pass: report it. Run `pnpm test` (which typechecks first) before finishing.
+Vitest runs in jsdom with globals enabled (`vitest.config.ts`). The only test in `src/` is `sw/sw.test.ts`; the others are in `lib-fe` (`navigator`, `state`, `mkEditor`, `timings`). When you add logic, add a `<name>.test.ts` beside it, covering the normal and failure paths. Prefer testing logic (services, helpers, request handling) over markup. Do not weaken or delete a failing test to make it pass: report it. Run `pnpm test` (which typechecks first) before finishing.
 
 ## Known debt
 
 - `src/util/requests.ts` logs every request path with `console.log`; use the `Logger` at debug level instead.
 - `src/contact.ts` only imports the stylesheet; its purpose is unclear.
-- The app has no tests of its own yet (see Testing).
+- Apart from the service worker, the app has no tests of its own (see Testing).
 
 ## Rules for agents
 

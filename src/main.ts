@@ -32,6 +32,14 @@ setTimeout(() => {
   document.body.classList.remove('app-loading');
 }, 300);
 
+// Caching for offline use and faster loads; under `pnpm dev` the worker runs but caches nothing.
+// Registered before the awaited request below, so that the `load` event is not missed.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error) => logger.error(`Service worker registration failed: ${error}`));
+  });
+}
+
 // Initial setup
 
 // ... initialise user state
